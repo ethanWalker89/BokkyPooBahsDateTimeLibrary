@@ -18,25 +18,25 @@ contract BokkyPooBahsDateTimeLibrary {
 
     uint public constant SECONDS_PER_DAY = 24 * 60 * 60;
 
-    function timestampFromYYYYMMDD(uint yyyy, uint mm, uint dd) public pure returns (uint timestamp) {
-        return dddFromYYYYMMDD(yyyy, mm, dd) * SECONDS_PER_DAY;
+    function timestampFromDate(uint year, uint month, uint day) public pure returns (uint timestamp) {
+        return daysFromDate(year, month, day) * SECONDS_PER_DAY;
     }
 
-    function timestampFromYYYYMMDDHHMMSS(uint yyyy, uint mm, uint dd, uint hh, uint min, uint ss) public pure returns (uint timestamp) {
-        return dddFromYYYYMMDD(yyyy, mm, dd) * SECONDS_PER_DAY + hh * 60 * 60 + min * 60 + ss;
+    function timestampFromDateTime(uint year, uint month, uint day, uint hour, uint minute, uint second) public pure returns (uint timestamp) {
+        return daysFromDate(year, month, day) * SECONDS_PER_DAY + hour * 60 * 60 + minute * 60 + second;
     }
 
-    function timestampToYYYYMMDD(uint timestamp) public pure returns (uint yyyy, uint mm, uint dd) {
-        (yyyy, mm, dd) = dddToYYYYMMDD(timestamp / SECONDS_PER_DAY);
+    function timestampToDate(uint timestamp) public pure returns (uint year, uint month, uint day) {
+        (year, month, day) = daysToDate(timestamp / SECONDS_PER_DAY);
     }
 
-    function timestampToYYYYMMDDHHMMSS(uint timestamp) public pure returns (uint yyyy, uint mm, uint dd, uint hh, uint min, uint ss) {
-        (yyyy, mm, dd) = dddToYYYYMMDD(timestamp / SECONDS_PER_DAY);
+    function timestampToDateTime(uint timestamp) public pure returns (uint year, uint month, uint day, uint hour, uint minute, uint second) {
+        (year, month, day) = daysToDate(timestamp / SECONDS_PER_DAY);
         uint secs = timestamp % SECONDS_PER_DAY;
-        hh = secs / 60 / 60;
+        hour = secs / 60 / 60;
         secs = secs % (60 * 60);
-        min = secs / 60;
-        ss = secs % 60;
+        minute = secs / 60;
+        second = secs % 60;
     }
 
     // ------------------------------------------------------------------------
@@ -50,19 +50,19 @@ contract BokkyPooBahsDateTimeLibrary {
     //      - 3 * ((yyyy + 4900 + (mm - 14) / 12) / 100) / 4
     //      - offset
     // ------------------------------------------------------------------------
-    function dddFromYYYYMMDD(uint yyyy, uint mm, uint dd) internal pure returns (uint ddd) {
-        int _yyyy = int(yyyy);
-        int _mm = int(mm);
-        int _dd = int(dd);
+    function daysFromDate(uint year, uint month, uint day) internal pure returns (uint _days) {
+        int _year = int(year);
+        int _month = int(month);
+        int _day = int(day);
 
-        int _ddd = _dd
+        int __days = _day
           - 32075
-          + 1461 * (_yyyy + 4800 + (_mm - 14) / 12) / 4
-          + 367 * (_mm - 2 - (_mm - 14) / 12 * 12) / 12
-          - 3 * ((_yyyy + 4900 + (_mm - 14) / 12) / 100) / 4
+          + 1461 * (_year + 4800 + (_month - 14) / 12) / 4
+          + 367 * (_month - 2 - (_month - 14) / 12 * 12) / 12
+          - 3 * ((_year + 4900 + (_month - 14) / 12) / 100) / 4
           - 2440588;
 
-        ddd = uint(_ddd);
+        _days = uint(__days);
     }
 
     // ------------------------------------------------------------------------
@@ -91,23 +91,23 @@ contract BokkyPooBahsDateTimeLibrary {
     // YEAR= I
     // MONTH= J
     // DAY= K
-    function dddToYYYYMMDD(uint ddd) internal pure returns (uint yyyy, uint mm, uint dd) {
-        int _ddd = int(ddd);
+    function daysToDate(uint _days) internal pure returns (uint year, uint month, uint day) {
+        int __days = int(_days);
 
-        int L = _ddd + 68569 + 2440588;
+        int L = __days + 68569 + 2440588;
         int N = 4 * L / 146097;
         L = L - (146097 * N + 3) / 4;
-        int _yyyy = 4000 * (L + 1) / 1461001;
-        L = L - 1461 * _yyyy / 4 + 31;
-        int _mm = 80 * L / 2447;
-        int _dd = L - 2447 * _mm / 80;
-        L = _mm / 11;
-        _mm = _mm + 2 - 12 * L;
-        _yyyy = 100 * (N - 49) + _yyyy + L;
+        int _year = 4000 * (L + 1) / 1461001;
+        L = L - 1461 * _year / 4 + 31;
+        int _month = 80 * L / 2447;
+        int _day = L - 2447 * _month / 80;
+        L = _month / 11;
+        _month = _month + 2 - 12 * L;
+        _year = 100 * (N - 49) + _year + L;
 
-        yyyy = uint(_yyyy);
-        mm = uint(_mm);
-        dd = uint(_dd);
+        year = uint(_year);
+        month = uint(_month);
+        day = uint(_day);
     }
 
 }
